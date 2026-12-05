@@ -1,0 +1,620 @@
+```{r}
+library(readr)
+library(dplyr)
+library(ltm)
+library(forcats)
+library(psych)
+
+Pilot <- read.csv("data_final.csv")
+#View(Pilot)
+```
+
+```{r}
+
+# age
+Pilot$age <- rowMeans(cbind(Pilot$age), na.rm=T)
+summary(Pilot$age)
+sd(Pilot$age, na.rm = T)
+hist(Pilot$age)
+
+# SDO_Parent
+Pilot <- Pilot %>%
+  mutate(across(SDO_P_1:SDO_P_8, 
+                ~ as.numeric(trimws(.) %>% 
+                  recode("Strongly Oppose1" = 1, 
+                         "2" = 2,
+                         "3" = 3,
+                         "Neutral4" = 4,
+                         "5" = 5,
+                         "6" = 6,
+                         "Strongly Favor 7" = 7,
+                         .default = NA_real_))))
+
+
+#Reversing contrait dominance
+Pilot$SDO_P_3 <- 8 - Pilot$SDO_P_3
+Pilot$SDO_P_4 <- 8 - Pilot$SDO_P_4
+
+#Reversing contrait antiegalitarianism 
+Pilot$SDO_P_7 <- 8 - Pilot$SDO_P_7
+Pilot$SDO_P_8 <- 8 - Pilot$SDO_P_8
+
+cronbach.alpha(Pilot[,c("SDO_P_1", "SDO_P_2", "SDO_P_3", "SDO_P_4",
+                        "SDO_P_5", "SDO_P_6", "SDO_P_7", "SDO_P_8")], na.rm=T)
+
+# SDO parent
+Pilot$SDO.Parent <- rowMeans(cbind(Pilot$SDO_P_1, Pilot$SDO_P_2, 
+                                           Pilot$SDO_P_3,
+                                           Pilot$SDO_P_4, Pilot$SDO_P_5,
+                                           Pilot$SDO_P_6,Pilot$SDO_P_7,
+                                           Pilot$SDO_P_8), na.rm=T)
+summary(Pilot$SDO.Parent)
+sd(Pilot$SDO.Parent, na.rm = T)
+hist(Pilot$SDO.Parent)
+qqnorm(Pilot$SDO.Parent)
+qqline(Pilot$SDO.Parent, col = "red")
+shapiro.test(Pilot$SDO.Parent)
+```
+
+```{r}
+# SDO_Self
+Pilot <- Pilot %>%
+  mutate(across(SDO_S_1:SDO_S_8, 
+                ~ as.numeric(trimws(.) %>% 
+                  recode("Strongly Oppose1" = 1, 
+                         "2" = 2,
+                         "3" = 3,
+                         "Neutral4" = 4,
+                         "5" = 5,
+                         "6" = 6,
+                         "Strongly Favor 7" = 7,
+                         .default = NA_real_))))
+
+#Reversing contrait dominance
+Pilot$SDO_S_3 <- 8 - Pilot$SDO_S_3
+Pilot$SDO_S_4 <- 8 - Pilot$SDO_S_4
+
+#Reversing contrait antiegalitarianism 
+Pilot$SDO_S_7 <- 8 - Pilot$SDO_S_7
+Pilot$SDO_S_8 <- 8 - Pilot$SDO_S_8
+
+cronbach.alpha(Pilot[,c("SDO_S_1", "SDO_S_2", "SDO_S_3", "SDO_S_4",
+                        "SDO_S_5", "SDO_S_6", "SDO_S_7", "SDO_S_8")], na.rm=T)
+
+# SDO self
+Pilot$SDO.Self <- rowMeans(cbind(Pilot$SDO_S_1, Pilot$SDO_S_2, 
+                                           Pilot$SDO_S_3,
+                                           Pilot$SDO_S_4, Pilot$SDO_S_5,
+                                           Pilot$SDO_S_6,Pilot$SDO_S_7,
+                                           Pilot$SDO_S_8), na.rm=T)
+
+summary(Pilot$SDO.Self)
+sd(Pilot$SDO.Self, na.rm = T)
+hist(Pilot$SDO.Self)
+qqnorm(Pilot$SDO.Self)
+qqline(Pilot$SDO.Self, col = "red")
+shapiro.test(Pilot$SDO.Self) 
+
+```
+
+```{r}
+
+# Perceived Parental Expectation
+Pilot <- Pilot %>%
+  mutate(across(PES_1:PES_20, 
+                ~ as.numeric(trimws(.) %>% 
+                  recode("Never or Almost Never True 0"=0,
+                          "Seldom True 1"=1,
+                          "Sometimes True 2"=2,
+                          "True More Often Than Not3"=3,
+                          "Usually True 4"=4,
+                          "Almost Always or Always True5"=5,
+                         .default = NA_real_))))
+
+#PES-Academic
+Pilot$PES.A <- rowMeans(cbind(Pilot$PES_1, Pilot$PES_5,
+                                           Pilot$PES_15,
+                                          Pilot$PES_19), na.rm=T)
+summary(Pilot$PES.A)
+sd(Pilot$PES.A, na.rm = T)
+
+cronbach.alpha(Pilot[,c("PES_1", "PES_5", "PES_15", "PES_19")], na.rm = T)
+
+#PES-General
+Pilot$PES.G <- rowMeans(cbind(Pilot$PES_3, Pilot$PES_9,
+                                           Pilot$PES_14,
+                                          Pilot$PES_17), na.rm=T)
+
+cronbach.alpha(Pilot[,c("PES_3", "PES_9", "PES_14", "PES_17")], na.rm = T)
+
+summary(Pilot$PES.G)
+sd(Pilot$PES.G, na.rm = T)
+```
+
+```{r}
+
+# General Self-Efficacy
+Pilot <- Pilot %>%
+  mutate(across(GSE_1:GSE_10,
+                ~ as.numeric(trimws(.) %>%
+                  recode("Not at all True1"=1,
+                                      "Hardly True2"=2,
+                                      "Moderately True3"=3,
+                                      "Exactly True4"=4,
+                         .default = NA_real_))))
+
+cronbach.alpha(Pilot[,c("GSE_1", "GSE_2", "GSE_3", "GSE_4", "GSE_5",
+                        "GSE_6", "GSE_7", "GSE_8", "GSE_9", "GSE_10")], na.rm=T)
+
+
+# General SE
+Pilot$General.SE <- rowMeans(cbind(Pilot$GSE_1, Pilot$GSE_2, 
+                                           Pilot$GSE_3,
+                                           Pilot$GSE_4,Pilot$GSE_5,
+                                           Pilot$GSE_6,Pilot$GSE_7,
+                                           Pilot$GSE_8,Pilot$GSE_9,
+                                           Pilot$GSE_10), na.rm=T)
+summary(Pilot$General.SE)
+sd(Pilot$General.SE, na.rm = T)
+hist(Pilot$General.SE)
+qqnorm(Pilot$General.SE)
+qqline(Pilot$General.SE, col = "red")
+shapiro.test(Pilot$General.SE) 
+```
+
+```{r}
+
+# Academic Self-Efficacy
+Pilot <- Pilot %>%
+  mutate(across(ASE_1:ASE_9, 
+                ~ as.numeric(trimws(.) %>% 
+                  recode("Very Untrue1"=1,
+                         "2"=2,
+                         "3"=3,
+                         "4"=4,
+                         "5"=5,
+                         "6"=6,
+                          "Very \n True7"=7,
+                         .default = NA_real_))))
+
+cronbach.alpha(Pilot[, c("ASE_1", "ASE_2", "ASE_3", 
+                         "ASE_4", "ASE_5", "ASE_6", 
+                         "ASE_7", "ASE_8","ASE_9")], na.rm = TRUE)
+
+
+# Academic SE
+Pilot$Academic.SE <- rowMeans(cbind(Pilot$ASE_1, Pilot$ASE_2, 
+                                           Pilot$ASE_3,
+                                           Pilot$ASE_4,Pilot$ASE_5,
+                                           Pilot$ASE_6,Pilot$ASE_7,
+                                           Pilot$ASE_8,Pilot$ASE_9), na.rm=T)
+summary(Pilot$Academic.SE)
+sd(Pilot$Academic.SE, na.rm = T)
+hist(Pilot$Academic.SE)
+qqnorm(Pilot$Academic.SE)
+qqline(Pilot$Academic.SE, col = "red")
+shapiro.test(Pilot$Academic.SE)
+```
+
+```{r}
+
+# Year in College
+Pilot <- Pilot %>%
+  mutate(across(education, 
+                ~ as.numeric(trimws(.) %>% 
+                  recode("Freshmen"=1,
+                         "Sophomore"=2,
+                         "Junior"=3,
+                         "Senior"=4,
+                         "Post-Bacc"=5,
+                         .default = NA_real_))))
+
+table(Pilot$education, useNA = "ifany")
+```
+
+```{r}
+
+# Parents' Income: Parent 1 Income & Parent 2 Income
+
+Pilot <- Pilot %>%
+  mutate(across(
+    c(parent.1, parent.2),
+    ~ case_when(
+      trimws(.) == "less than $25,000"    ~ 1,
+      trimws(.) == "$25,000 to 49,999"    ~ 2,
+      trimws(.) == "$50,000 to $74,999"   ~ 3,
+      trimws(.) == "$75,000 to $99,999"   ~ 4,
+      trimws(.) == "$100,000 to $124,999" ~ 5,
+      trimws(.) == "$125,000 to $149,999" ~ 6,
+      trimws(.) == "$150,000 to $174,999" ~ 7,
+      trimws(.) == "$175,000 to $199,999" ~ 8,
+      trimws(.) == "$200,000 or more"     ~ 9,
+      TRUE ~ NA_real_
+    ),
+    .names = "{.col}_coded"
+  ))
+```
+
+```{r}
+
+# Social Desiraility
+
+Pilot <- Pilot %>%
+  mutate(across(SD_1:SD_13, 
+                ~ as.numeric(trimws(.) %>% 
+                  recode("Definitely False 1"=1,
+                         "2"=2,
+                         "3"=3,
+                         "4"=4,
+                         "Definitely True5"=5,
+                         .default = NA_real_))))
+
+Pilot$SD_1 <- 6 - Pilot$SD_1
+Pilot$SD_2 <- 6 - Pilot$SD_2
+Pilot$SD_3 <- 6 - Pilot$SD_3
+Pilot$SD_4 <- 6 - Pilot$SD_4
+Pilot$SD_6 <- 6 - Pilot$SD_6
+Pilot$SD_8 <- 6 - Pilot$SD_8
+Pilot$SD_11 <- 6 - Pilot$SD_11
+Pilot$SD_12 <- 6 - Pilot$SD_12
+
+Pilot$SD <- rowMeans(
+  Pilot[, c(
+    "SD_1", "SD_2", "SD_3", "SD_4",
+    "SD_5", "SD_6", "SD_7", "SD_8",
+    "SD_9", "SD_10", "SD_11", "SD_12",
+    "SD_13"
+  )],
+  na.rm = TRUE
+)
+
+summary(Pilot$SD)
+sd(Pilot$SD, na.rm = TRUE)
+
+cronbach.alpha(Pilot[, c("SD_1", "SD_2", "SD_3", 
+                         "SD_4", "SD_5", "SD_6", 
+                         "SD_7", "SD_8","SD_9",
+                         "SD_10","SD_11","SD_12",
+                         "SD_13")], na.rm = TRUE) 
+
+```
+
+```{r}
+
+#### Research Question 1: RQ1: 1) We will conduct a correlation analysis to identify the strength between variables between perceived parental and self SDO, perceived parental expectation, and general and academic self-efficacy. 2) We will conduct two mediation analyses: the first will include perceived parental SDO, perceived parental expectations, and general self-efficacy; the second will include perceived parental SDO, perceived parental expectations, and academic self-efficacy.
+
+### Correlation
+
+install.packages("corrplot")
+install.packages("stats")
+library(corrplot)
+library(stats)
+
+# Correlation Matrix
+
+cor_data <- na.omit(Pilot[, c(
+  "SDO.Parent", "PES.A", "PES.G",
+  "General.SE", "Academic.SE", "SDO.Self", "SD"
+)])
+
+# Pearson correlations and significance tests
+cor_results <- Hmisc::rcorr(as.matrix(cor_data), type = "pearson")
+
+# Correlation table
+round(cor_results$r, 3)
+
+round(cor_results$P, 4)
+
+cor_results$n
+```
+
+```{r}
+# Parent 1 income predicting parental SDO
+model_income1 <- lm(
+  SDO.Parent ~ parent.1_coded,
+  data = Pilot
+)
+
+summary(model_income1)
+
+# Parent 2 income predicting parental SDO
+model_income2 <- lm(
+  SDO.Parent ~ parent.2_coded,
+  data = Pilot
+)
+
+summary(model_income2)
+
+# Both parents' incomes predicting parental SDO together
+model_income_both <- lm(
+  SDO.Parent ~ parent.1_coded + parent.2_coded,
+  data = Pilot
+)
+
+summary(model_income_both)
+```
+
+```{r}
+### Mediation Models and Figures
+
+## Mediation Model 1: SDO.Parent, PES_A, and Academic.SE
+install.packages("lavaan")
+install.packages("tidySEM")
+library(lavaan)
+library(dplyr)
+library(ggplot2)
+library(tidySEM)
+
+Model1 <-'
+PES.A ~ a*SDO.Parent + SDO.Self + SD
+Academic.SE ~ b*PES.A + c*SDO.Parent + SDO.Self + SD
+
+indirect := a*b
+total := c + a*b
+  
+  '
+FitModel1 <- sem(Model1, se="boot", bootstrap = 5000, Pilot)
+Model1Results <- summary(FitModel1, standardized = T, fit.measures = T, ci=T, rsquare = T)
+Model1Results
+
+## Figure for Model 1
+
+# Path a: parent SDO → PES.A
+a_path <- with(
+  Figure1$edges,
+  from == "SDO.Parent" & to == "PES.A"
+)
+
+Figure1$edges$connect_from[a_path] <- "top"
+Figure1$edges$connect_to[a_path] <- "bottom"
+
+# Path b: PES.A → academic self-efficacy
+b_path <- with(
+  Figure1$edges,
+  from == "PES.A" & to == "Academic.SE"
+)
+
+Figure1$edges$connect_from[b_path] <- "bottom"
+Figure1$edges$connect_to[b_path] <- "top"
+
+plot(Figure1)
+
+
+## Mediation Model 2: SDO.Parent, PES_G, and General.SE
+
+Model2 <- '
+  PES.G ~ a*SDO.Parent + SDO.Self + SD
+  General.SE ~ b*PES.G + c*SDO.Parent + SDO.Self + SD
+
+  indirect := a*b
+  total := c + (a*b)
+'
+
+FitModel2 <- sem(Model2, data = Pilot,
+                 se = "bootstrap", bootstrap = 5000)
+
+Model2Results <- summary(FitModel2, standardized = TRUE,
+                         fit.measures = TRUE, ci = TRUE,
+                         rsquare = TRUE)
+Model2Results
+
+
+## Figure for Model 2
+layout2 <- tidySEM::get_layout(
+  "", "PES.G", "",
+  "SDO.Parent", "", "General.SE",
+  rows = 2
+)
+
+Figure2 <- tidySEM::prepare_graph(
+  FitModel2,
+  layout = layout2,
+  rect_width = 2.5,
+  rect_height = 1.25,
+  spacing_x = 3,
+  spacing_y = 3,
+  text_size = 4.5
+)
+
+Figure2 <- tidySEM::edit_graph(
+  Figure2,
+  {
+    label[name == "SDO.Parent"] <- "SDO Parents"
+    label[name == "PES.G"] <- "PES.G"
+    label[name == "General.SE"] <- "General\nSelf-Efficacy"
+  },
+  element = "nodes"
+)
+
+# Remove variance/residual loops
+Figure2$edges <- subset(Figure2$edges, from != to)
+
+# Path a: parent SDO → PES.G
+a_path <- with(
+  Figure2$edges,
+  from == "SDO.Parent" & to == "PES.G"
+)
+
+Figure2$edges$connect_from[a_path] <- "top"
+Figure2$edges$connect_to[a_path] <- "bottom"
+
+# Path b: PES.G → general self-efficacy
+b_path <- with(
+  Figure2$edges,
+  from == "PES.G" & to == "General.SE"
+)
+
+Figure2$edges$connect_from[b_path] <- "bottom"
+Figure2$edges$connect_to[b_path] <- "top"
+
+# Direct path: parent SDO → general self-efficacy
+c_path <- with(
+  Figure2$edges,
+  from == "SDO.Parent" & to == "General.SE"
+)
+
+Figure2$edges$connect_from[c_path] <- "right"
+Figure2$edges$connect_to[c_path] <- "left"
+
+plot(Figure2)
+
+```
+
+```{r}
+
+# RQ2: To what extent do college students’ perceived parental SDO relate to their dream occupations being hierarchy-enhancing or hierarchy-attenuating?
+
+install.packages("dplyr")
+install.packages("tidyr")
+install.packages("irr")
+library(dplyr)
+library(tidyr)
+library(irr)
+
+##HE Reliability
+
+Coder1_HE <- read.csv("HE.csv")
+Coder2_HE <- read.csv("HE_L.csv")
+
+Coder2_HE_long <- Coder2_HE %>%
+  mutate(Question = "HE_CODE") %>%
+  rename(Coder2 = HE_CODE)
+
+Coder1_HE_long <- Coder1_HE %>%
+  mutate(Question = "HE_CODE") %>%
+  rename(Coder1 = HE_CODE)
+
+d <- merge(Coder2_HE_long, Coder1_HE_long, by = c("ID", "Question"))
+
+agree(d[,c("Coder2", "Coder1")])
+kappa2(d[,c("Coder2", "Coder1")])
+
+d %>%
+  filter(Coder2 !=Coder1)
+
+table(d$Coder2, d$Coder1)
+
+##HA Reliability
+Coder1_HA <- read.csv("HA.csv")
+Coder2_HA <- read.csv("HA_L.csv")
+
+Coder2_HA_long <- Coder2_HA %>%
+  mutate(Question = "HA_CODE") %>%
+  rename(Coder2 = HA_CODE)
+
+Coder1_HA_long <- Coder1_HA %>%
+  mutate(Question = "HA_CODE") %>%
+  rename(Coder1 = HA_CODE)
+
+d <- merge(Coder2_HA_long, Coder1_HA_long, by = c("ID", "Question"))
+
+agree(d[,c("Coder2", "Coder1")])
+kappa2(d[,c("Coder2", "Coder1")])
+
+d %>%
+  filter(Coder2 !=Coder1)
+
+table(d$Coder2, d$Coder1)
+
+##INT Reliability
+Coder1_INT <- read.csv("INT.csv")
+Coder2_INT <- read.csv("INT_L.csv")
+
+Coder2_INT_long <- Coder2_INT %>%
+  mutate(Question = "INT_CODE") %>%
+  rename(Coder2 = INT_CODE)
+
+Coder1_INT_long <- Coder1_INT %>%
+  mutate(Question = "INT_CODE") %>%
+  rename(Coder1 = INT_CODE)
+
+d <- merge(Coder2_INT_long, Coder1_INT_long, by = c("ID", "Question"))
+
+agree(d[,c("Coder2", "Coder1")])
+kappa2(d[,c("Coder2", "Coder1")])
+
+d %>%
+  filter(Coder2 !=Coder1)
+
+table(d$Coder2, d$Coder1)
+```
+
+```{r}
+install.packages("car")
+library(car)
+
+# Check and visualize parental SDO distributions by HE occupation group
+by(Pilot$SDO.Parent, Pilot$HE_CODE, shapiro.test)
+
+df <- data.frame(Pilot$HE_CODE, Pilot$SDO.Parent)
+ggplot(df, aes(x = Pilot.SDO.Parent)) +
+  geom_histogram(binwidth = 5) +
+  facet_wrap(~ Pilot.HE_CODE)
+
+## Correlations between parental SDO and occupation categories
+HE_result <- cor.test(Pilot$SDO.Parent, Pilot$HE_CODE, method = "pearson")
+HA_result <- cor.test(Pilot$SDO.Parent, Pilot$HA_CODE, method = "pearson")
+INT_result <- cor.test(Pilot$SDO.Parent, Pilot$INT_CODE, method = "pearson")
+
+print(HE_result)
+print(HA_result)
+print(INT_result)
+
+## Logistic Regressions between SDO.Parent and occupation categories, controlling for SDO.Self
+HE_Logistic <- glm(HE_CODE ~ SDO.Self, data = Pilot, family = "binomial")
+summary(HE_Logistic)
+HA_Logistic <- glm(HA_CODE ~ SDO.Self, data = Pilot, family = "binomial")
+summary(HA_Logistic)
+INT_Logistic <- glm(INT_CODE ~ SDO.Self, data = Pilot, family = "binomial")
+summary(INT_Logistic)
+```
+```{r}
+
+install.packages("car")
+library(car)
+
+## Exploratory analyses: Gender and occupation category
+
+# Exclude participants identifying as non-binary or preferring not to report gender
+#chi-square test
+Pilot2 <- Pilot %>%
+  filter(!(gender %in% c("Prefer not to respond", "Non-binary")))
+
+# Create categorical occupation variables
+Pilot2$Occupation <- ifelse(Pilot2$HE_CODE == 1, "HE",
+                      ifelse(Pilot2$HA_CODE == 1, "HA",
+                        ifelse(Pilot2$INT_CODE == 1, "INT", "None")))
+
+# Chi-square test of the association between gender and occupation category
+chisq.test(table(Pilot2$gender, Pilot2$Occupation))
+
+# Create binary indicators for gender and occupation
+Pilot2$gender_num <- ifelse(Pilot2$gender == "Male", 1, 0)
+
+Pilot2$high_SDO_occ <- ifelse(Pilot2$HE_CODE == 1, 1, 0)
+
+Pilot2$low_SDO_occ <- ifelse(Pilot2$HA_CODE == 1, 1, 0)
+
+Pilot2$INT <- ifelse(Pilot2$INT_CODE == 1, 1, 0)
+
+# Logistic regressions predicting occupation from gender
+model_HE <- glm(high_SDO_occ ~ gender_num, data = Pilot2, family = "binomial")
+summary(model_HE)
+
+model_HA <- glm(low_SDO_occ ~ gender_num, data = Pilot2, family = "binomial")
+summary(model_HA)
+
+model_INT <- glm(INT ~ gender_num, data = Pilot2, family = "binomial")
+summary(model_INT)
+
+# Logistic regressions predicting occupation from gender, controlling for self-SDO
+model_HE2 <- glm(high_SDO_occ ~ gender_num + SDO.Self + SD, data = Pilot2, family  = "binomial")
+summary(model_HE2)
+
+model_HA2 <- glm(low_SDO_occ ~ gender_num + SDO.Self + SD, data = Pilot2, family = "binomial")
+summary(model_HA2)
+
+model_INT2 <- glm(INT ~ gender_num + SDO.Self + SD, data = Pilot2, family = "binomial")
+summary(model_INT2)
+```
+
